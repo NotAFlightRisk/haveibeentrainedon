@@ -26,6 +26,19 @@ describe('readPage', () => {
     for (const word of ['kettle', 'dog', 'clock']) expect(text).not.toContain(word);
   });
 
+  it("doesn't skip the page or the post over a word in their class", () => {
+    const html = `<body class="single-author"><article class="newsletter-post post">
+      <p>${prose('fridge')}</p>
+      <div class="newsletter"><p>${prose('signup kettle')}</p></div>
+      <p>${prose('boiler')}</p>
+      <article class="comment"><p>${prose('commenter dog')}</p></article>
+    </article>
+    <article class="comments"><p>${prose('commenter cat')}</p></article></body>`;
+    const text = readPage(html).spans.join(' ');
+    for (const word of ['fridge', 'boiler']) expect(text).toContain(word);
+    for (const word of ['kettle', 'dog', 'cat']) expect(text).not.toContain(word);
+  });
+
   it('falls back to <br> breaks for pages with no paragraphs at all', () => {
     const html = `<table><tr><td><font>${prose('fridge')}<br><br>${prose('boiler')}<br /><br />${prose('cat')}</font></td></tr></table>`;
     expect(readPage(html).spans.length).toBeGreaterThanOrEqual(3);

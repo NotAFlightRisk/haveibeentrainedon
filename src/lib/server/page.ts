@@ -26,6 +26,8 @@ const SKIP = new Set(
   )
 );
 const CODE = new Set(['code', 'kbd', 'samp']);
+// the first of each of these that's read is the author's own, whatever its class says
+const WRAPPERS = new Set(['html', 'body', 'main', 'article']);
 const BLOCKS = new Set(
   'p div td th li tr table section article main h1 h2 h3 h4 h5 h6 dd dt ul ol'.split(' ')
 );
@@ -48,12 +50,12 @@ function fullDate(value: string | undefined) {
   return new Date(`${day}T00:00:00Z`).toISOString().startsWith(day) ? day : undefined;
 }
 
-const isSkipped = (name: string, attribs: Record<string, string>) =>
+const isSkipped = (name: string, attribs: Record<string, string>, seen: boolean) =>
   SKIP.has(name) ||
   'hidden' in attribs ||
   attribs['aria-hidden'] === 'true' ||
   NOT_PROSE.has(attribs.role) ||
-  NOT_OURS.test(`${attribs.class ?? ''} ${attribs.id ?? ''}`);
+  ((seen || !WRAPPERS.has(name)) && NOT_OURS.test(`${attribs.class ?? ''} ${attribs.id ?? ''}`));
 
 const INVISIBLE = new Set(['script', 'style', 'noscript', 'template']);
 
@@ -89,6 +91,7 @@ export function readPage(html: string): Page {
   const paragraphs: string[] = [];
   const loose: string[] = [];
   const meta: Omit<Page, 'spans'> & { ogTitle?: string } = { title: '' };
+  const seen = new Set<string>();
   let skipping = 0;
   let scopes = 0;
   let inTitle = false;
@@ -97,7 +100,8 @@ export function readPage(html: string): Page {
   const parser = new Parser(
     {
       onopentag(name, attribs) {
-        const skip = isSkipped(name, attribs);
+        const skip = isSkipped(name, attribs, seen.has(name));
+        if (!skipping) seen.add(name);
         const scope = name === 'article' || name === 'main';
         const startsBlock = name === 'p' || (name === 'li' && scopes > 0);
         const open: Open = { skip, scope };

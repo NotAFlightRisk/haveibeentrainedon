@@ -9,7 +9,7 @@ import { report } from './report.ts';
 import { lookupByUrl, saveLookup, undoLookup, type Lookup } from './store.ts';
 
 /** Bumped whenever the picker changes, so old verdicts get counted afresh */
-export const PICKER = 2;
+export const PICKER = 3;
 export const STALE_MS = 30 * 24 * 60 * 60_000;
 const TRACKING = /^(utm_.+|fbclid|gclid|dclid|msclkid|yclid|mc_cid|mc_eid|igshid|_hsenc|_hsmi)$/i;
 
